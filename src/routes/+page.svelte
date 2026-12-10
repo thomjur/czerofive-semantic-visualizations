@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import ControlPanel from '#lib/components/ControlPanel.svelte';
 	import ExportBar from '#lib/components/ExportBar.svelte';
 	import FileDropzone from '#lib/components/FileDropzone.svelte';
@@ -18,7 +19,7 @@
 <div class="flex h-dvh flex-col bg-slate-950 text-slate-100">
 	<header class="flex items-center justify-between gap-4 border-b border-slate-800 px-4 py-2">
 		<div class="min-w-0">
-			<h1 class="text-lg font-semibold">Collocation Graph</h1>
+			<h1 class="text-lg font-semibold">C05 Collocation Visualizer</h1>
 			<p class="truncate text-xs text-slate-400">{graphStore.fileName ?? 'no file loaded'}</p>
 		</div>
 		<ExportBar />
@@ -55,4 +56,8 @@
 			</aside>
 		</div>
 	{/if}
+
+	<footer class="border-t border-slate-800 px-4 py-2 text-center text-xs text-slate-500">
+		<a href={resolve('/imprint')} class="transition hover:text-slate-300">Imprint</a>
+	</footer>
 </div>

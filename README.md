@@ -39,7 +39,8 @@ no uploaded CSV data ever leaves the user's browser.
 ```
 src/
 ├── routes/
-│   └── +page.svelte                  # composition: header + panels + canvas
+│   ├── +page.svelte                  # app: header + panels + canvas + imprint link
+│   └── imprint/+page.svelte          # legal imprint (§ 5 DDG, § 18(2) MStV)
 └── lib/
     ├── xml/
     │   ├── types.ts                  # CollocationItem, CollocationsXmlFile

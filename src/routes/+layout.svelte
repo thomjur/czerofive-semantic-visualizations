@@ -1,5 +1,4 @@
 <script lang="ts">
-	import DemoLinks from './demo/DemoLinks.svelte';
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
@@ -9,7 +8,7 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<title>Collocation Graph – CzeroFive Semantic Visualizations</title>
 </svelte:head>
 
 {@render children()}
-<DemoLinks />

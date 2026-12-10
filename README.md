@@ -1,56 +1,53 @@
-# sv
+# czerofive-semantic-visualizations
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Pure frontend web app (SvelteKit + Svelte 5 + Tailwind CSS 4 + Cytoscape.js) for
+visualizing collocations exported from No Sketch Engine. There is **no server code**:
+the CSV is parsed locally in the browser, the graph is rendered client-side, and the
+exports (PNG / SVG / JSON) are also generated locally.
 
-## Creating a project
-
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+## Usage
 
 ```sh
-# recreate this project
-npx sv@1.7.1 create --template minimal --types ts --add prettier eslint tailwindcss="plugins:typography,forms" drizzle="database:postgresql+postgresql:postgres.js+docker:yes" better-auth="demo:password" --install npm ./
+npm install
+npm run dev      # dev server
+npm run build    # static build into build/ (adapter-static)
+npm run check    # svelte-check (types)
+npm run lint     # prettier + eslint
 ```
 
-## Adding features
+Drop a CSV (or use the sample data from `static/samples/collocations.csv`, also
+auto-loaded via `?sample`). The left panel filters by logDice threshold and Top-N,
+the right panel shows details of the selected node. Export as PNG, SVG or JSON in
+the top right.
 
-Add features to your project with `sv add`:
+## Structure
 
-```sh
-npx sv add
+```
+src/
+├── routes/
+│   └── +page.svelte                  # composition: header + panels + canvas
+└── lib/
+    ├── csv/
+    │   ├── types.ts                  # CollocationRow, CollocationsFile
+    │   └── parseSketchEngineCsv.ts   # parser (BOM, delimiter, metadata, query lemma)
+    ├── graph/
+    │   ├── buildGraph.ts             # rows -> Cytoscape elements (hub-and-spoke, logDice)
+    │   └── graphStore.svelte.ts      # central runes store ($state/$derived)
+    ├── export/
+    │   └── exporters.ts              # PNG / SVG / JSON downloads
+    ├── types/
+    │   └── cytoscape-extensions.d.ts # types for cytoscape-fcose / cytoscape-svg
+    └── components/
+        ├── FileDropzone.svelte       # upload (drag & drop + file dialog)
+        ├── ControlPanel.svelte       # filters (logDice, Top-N, labels) + file info
+        ├── GraphCanvas.svelte        # Cytoscape + fcose layout, interaction
+        ├── NodeInspector.svelte      # details of the selected node
+        └── ExportBar.svelte          # PNG / SVG / JSON
 ```
 
-For example, to add Tailwind CSS:
+## CSV format (Sketch Engine Collocations)
 
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+Metadata lines with 2 columns (`corpus`, `subcorpus`, `concordance size`, `query`),
+followed by data rows with 6 columns: `word, frequency, corpus frequency, rel. frequency,
+auxiliary value, logDice`. The last column (logDice) drives edge color/width and the
+sort order; frequency drives node size.

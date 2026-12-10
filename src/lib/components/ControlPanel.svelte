@@ -1,9 +1,14 @@
 <script lang="ts">
 	import { graphStore } from '#lib/graph/graphStore.svelte.ts';
+	import { MAX_VISIBLE_COLLOCATES } from '#lib/graph/buildGraph.ts';
 	import FileDropzone from './FileDropzone.svelte';
 
 	const bounds = $derived(graphStore.metricBounds);
 	const step = $derived(graphStore.sliderStep);
+	const maxTopN = $derived(Math.min(MAX_VISIBLE_COLLOCATES, graphStore.items.length));
+
+	const numberInputClass =
+		'w-24 shrink-0 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-left text-sm text-slate-100';
 </script>
 
 <div class="flex flex-col gap-6">
@@ -68,27 +73,47 @@
 				<span class="mb-1 flex justify-between">
 					<span>{graphStore.activeMetric} ≥ {graphStore.minScore.toFixed(2)}</span>
 				</span>
-				<input
-					type="range"
-					class="w-full accent-main-400"
-					min={bounds.min}
-					max={bounds.max}
-					{step}
-					bind:value={graphStore.minScore}
-				/>
+				<span class="flex flex-col items-start gap-2">
+					<input
+						type="number"
+						class={numberInputClass}
+						min={bounds.min}
+						max={bounds.max}
+						{step}
+						bind:value={graphStore.minScore}
+					/>
+					<input
+						type="range"
+						class="w-full accent-main-400"
+						min={bounds.min}
+						max={bounds.max}
+						{step}
+						bind:value={graphStore.minScore}
+					/>
+				</span>
 			</label>
 			<label class="block text-sm">
 				<span class="mb-1 flex justify-between">
-					<span>Top {graphStore.topN} collocations</span>
+					<span>Top {graphStore.topN} collocations (max {maxTopN})</span>
 				</span>
-				<input
-					type="range"
-					class="w-full accent-main-400"
-					min="1"
-					max={graphStore.items.length}
-					step="1"
-					bind:value={graphStore.topN}
-				/>
+				<span class="flex flex-col items-start gap-2">
+					<input
+						type="number"
+						class={numberInputClass}
+						min="1"
+						max={maxTopN}
+						step="1"
+						bind:value={graphStore.topN}
+					/>
+					<input
+						type="range"
+						class="w-full accent-main-400"
+						min="1"
+						max={maxTopN}
+						step="1"
+						bind:value={graphStore.topN}
+					/>
+				</span>
 			</label>
 			<label class="flex items-center gap-2 text-sm">
 				<input

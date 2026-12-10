@@ -32,6 +32,9 @@ export interface BuiltGraph {
 	maxScore: number;
 }
 
+/** Obergrenze für angezeigte Kollokate (Performance-Schutz bei großen Exporten). */
+export const MAX_VISIBLE_COLLOCATES = 200;
+
 /**
  * Baut das Hub-and-Spoke-Graphmodell (erste Ebene):
  * Ein zentraler Knoten für das Query-Lemma, je ein Knoten pro Kollokat,
@@ -46,7 +49,7 @@ export function buildGraph(items: CollocationItem[], filter: GraphFilter): Built
 	const visible = items
 		.filter((item) => Number.isFinite(value(item)) && value(item) >= filter.minScore)
 		.sort((a, b) => value(b) - value(a))
-		.slice(0, filter.topN);
+		.slice(0, Math.min(filter.topN, MAX_VISIBLE_COLLOCATES));
 
 	const min = visible.length ? Math.min(...visible.map(value)) : 0;
 	const max = visible.length ? Math.max(...visible.map(value)) : 1;

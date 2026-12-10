@@ -73,11 +73,14 @@
 			const node = evt.target as cytoscape.NodeSingular;
 			cy?.elements().unselect();
 			node.select();
+			// Selektion läuft über die eindeutige ID – ein Kollokat kann denselben Text wie das Lemma haben
+			graphStore.selectedId = node.id();
 			graphStore.selectedWord = (node.data('word') as string) ?? null;
 		});
 		cy.on('tap', (evt) => {
 			if (evt.target === cy) {
 				cy?.elements().unselect();
+				graphStore.selectedId = null;
 				graphStore.selectedWord = null;
 			}
 		});
@@ -106,6 +109,7 @@
 			gravity: 0.4
 		} as cytoscape.LayoutOptions).run();
 		c.fit(undefined, 40);
+		graphStore.selectedId = null;
 		graphStore.selectedWord = null;
 	});
 
@@ -119,15 +123,15 @@
 			.update();
 	});
 
-	// Selektion aus dem Store (z. B. Klick im Inspector) übernehmen
+	// Selektion aus dem Store (z. B. Klick im Inspector) übernehmen – über die Knoten-ID
 	$effect(() => {
 		const c = cy;
 		if (!c) return;
 		c.elements().unselect();
-		const word = graphStore.selectedWord;
-		if (word) {
-			c.nodes()
-				.filter((n) => n.data('word') === word)
+		const id = graphStore.selectedId;
+		if (id) {
+			c.elements()
+				.filter((el) => el.id() === id)
 				.select();
 		}
 	});

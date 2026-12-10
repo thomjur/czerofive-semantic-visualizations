@@ -2,9 +2,8 @@
 	import { graphStore } from '#lib/graph/graphStore.svelte.ts';
 
 	const selectedItem = $derived(graphStore.items.find((i) => i.word === graphStore.selectedWord));
-	const isHub = $derived(
-		graphStore.selectedWord !== null && graphStore.selectedWord === graphStore.lemma
-	);
+	// Hub-Prüfung über die ID, nicht über das Wort – das Lemma kann auch als Kollokat vorkommen
+	const isHub = $derived(graphStore.selectedId === 'hub');
 
 	function fmt(value: number | undefined, digits = 5): string {
 		return value !== undefined && Number.isFinite(value)

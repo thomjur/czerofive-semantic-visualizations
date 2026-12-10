@@ -27,6 +27,8 @@ class GraphStore {
 	minScore = $state(0);
 	topN = $state(50);
 	showLabels = $state(true);
+	/** Eindeutige Knoten-ID der Selektion ('hub' oder Kollokat-ID) – nicht mit dem Wort verwechseln! */
+	selectedId = $state<string | null>(null);
 	selectedWord = $state<string | null>(null);
 
 	// --- Cytoscape-Instanz (wird von GraphCanvas gesetzt) ---
@@ -106,6 +108,7 @@ class GraphStore {
 			this.activeMetric = parsed.metrics.includes('logDice') ? 'logDice' : parsed.metrics[0];
 			this.setMetric(this.activeMetric);
 			this.topN = Math.min(50, parsed.items.length);
+			this.selectedId = null;
 			this.selectedWord = null;
 			this.error = null;
 		} catch (e) {
@@ -134,6 +137,7 @@ class GraphStore {
 		this.metrics = [];
 		this.fileName = null;
 		this.error = null;
+		this.selectedId = null;
 		this.selectedWord = null;
 	}
 }

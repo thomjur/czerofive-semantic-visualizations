@@ -29,8 +29,10 @@ class GraphStore {
 	showLabels = $state(true);
 	selectedWord = $state<string | null>(null);
 
-	// --- Cytoscape-Instanz (nicht reaktiv, wird von GraphCanvas gesetzt) ---
-	cy: cytoscape.Core | null = null;
+	// --- Cytoscape-Instanz (wird von GraphCanvas gesetzt) ---
+	// $state.raw: nur die Referenz (null -> Instanz) soll reaktiv sein; die Instanz selbst darf
+	// nicht in einen Proxy gewickelt werden (Cytoscape-Klasse) und wird nie feldweise mutiert.
+	cy = $state.raw<cytoscape.Core | null>(null);
 
 	/** Min/Max der aktiven Metrik über alle Items – begrenzt den Schwellenwert-Slider. */
 	metricBounds = $derived.by(() => {

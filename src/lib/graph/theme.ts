@@ -60,27 +60,24 @@ function parseCssColor(input: string): Rgb | null {
 	m = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(s);
 	if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255].map(Math.round) as Rgb;
 
-	m = /^oklch\(\s*([\d.]+)%?\s+([\d.]+)\s+(-?[\d.]+)/.exec(s);
+	m = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+(-?[\d.]+)/.exec(s);
 	if (m) {
-		const L =
-			m[1].endsWith?.('%') || (s.includes('oklch(') && /^oklch\(\s*[\d.]+%/.test(s))
-				? Number(m[1]) / 100
-				: Number(m[1]);
-		const C = Number(m[2]);
-		const H = (Number(m[3]) * Math.PI) / 180;
+		const L = m[2] === '%' ? Number(m[1]) / 100 : Number(m[1]);
+		const C = Number(m[3]);
+		const H = (Number(m[4]) * Math.PI) / 180;
 		return oklabToSrgb(L, C * Math.cos(H), C * Math.sin(H));
 	}
 
-	m = /^oklab\(\s*([\d.]+)%?\s+(-?[\d.]+)\s+(-?[\d.]+)/.exec(s);
+	m = /^oklab\(\s*([\d.]+)(%?)\s+(-?[\d.]+)\s+(-?[\d.]+)/.exec(s);
 	if (m) {
-		const L = /^oklab\(\s*[\d.]+%/.test(s) ? Number(m[1]) / 100 : Number(m[1]);
-		return oklabToSrgb(L, Number(m[2]), Number(m[3]));
+		const L = m[2] === '%' ? Number(m[1]) / 100 : Number(m[1]);
+		return oklabToSrgb(L, Number(m[3]), Number(m[4]));
 	}
 
 	return null;
 }
 
-/** oklab → sRGB (matrizen aus CSS Color 4), inkl. Gammakorrektur und Clamping. */
+/** oklab → sRGB (Matrizen aus CSS Color 4), inkl. Gammakorrektur und Clamping. */
 function oklabToSrgb(L: number, a: number, b: number): Rgb {
 	const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
 	const m_ = L - 0.1055613458 * a - 0.0638541728 * b;

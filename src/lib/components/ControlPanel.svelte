@@ -9,7 +9,7 @@
 <div class="flex flex-col gap-6">
 	<section>
 		<h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">Info</h2>
-		<p class="mb-4 text-sm break-all">
+		<p class="mb-4 text-sm">
 			The graph is rendered using <a
 				href="https://js.cytoscape.org/"
 				target="_blank"
@@ -24,8 +24,10 @@
 				class="underline"
 			>
 				fcose
-			</a>. The size of the nodes indicates the collocation frequency of the term. The size of the
-			edge represents the metric (higher value means thicker edge).
+			</a>. The size and color of the nodes indicate the collocation frequency of the term (brighter
+			and bigger means higher collocation frequency). The size of the edge represents the value of
+			the selectedmetric (higher value means thicker edge). Clicking on a node shows the exact
+			numbers in the right sidebar.
 		</p>
 		<h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">Metadata</h2>
 		<dl class="space-y-1 text-sm">

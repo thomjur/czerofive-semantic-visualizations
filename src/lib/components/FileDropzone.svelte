@@ -15,7 +15,7 @@
 <input
 	bind:this={input}
 	type="file"
-	accept=".csv,text/csv"
+	accept=".xml,text/xml,application/xml"
 	class="hidden"
 	onchange={(e) => onFiles(e.currentTarget.files)}
 />
@@ -26,7 +26,7 @@
 		onclick={() => input.click()}
 		class="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-800"
 	>
-		Load another CSV …
+		Load another XML …
 	</button>
 {:else}
 	<div
@@ -51,10 +51,10 @@
 		}}
 	>
 		<p class="text-2xl">📄</p>
-		<p class="text-lg font-semibold">Drop a collocations CSV here</p>
+		<p class="text-lg font-semibold">Drop a collocations XML here</p>
 		<p class="text-sm text-slate-400">
-			or click to pick a file – a collocations export from No Sketch Engine. Everything stays local
-			in your browser.
+			or click to pick a file – a collocations export (XML) from No Sketch Engine. Everything stays
+			local in your browser.
 		</p>
 		<button
 			type="button"
@@ -64,7 +64,7 @@
 			}}
 			class="mt-2 rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-300"
 		>
-			Load sample data (dēn)
+			Load sample data (ohrmazd)
 		</button>
 	</div>
 {/if}

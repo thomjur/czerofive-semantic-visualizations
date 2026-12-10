@@ -1,6 +1,6 @@
 import { asset } from '$app/paths';
-import { parseSketchEngineCsv, extractLemma } from '#lib/csv/parseSketchEngineCsv.ts';
-import type { CollocationRow } from '#lib/csv/types.ts';
+import { extractLemma, parseSketchEngineXml } from '#lib/xml/parseSketchEngineXml.ts';
+import type { CollocationItem } from '#lib/xml/types.ts';
 import { buildGraph } from './buildGraph';
 import type cytoscape from 'cytoscape';
 
@@ -12,12 +12,18 @@ class GraphStore {
 	// --- Rohdaten ---
 	fileName = $state<string | null>(null);
 	meta = $state<Record<string, string>>({});
-	rows = $state<CollocationRow[]>([]);
+	query = $state('');
+	querySize = $state<string | null>(null);
+	items = $state<CollocationItem[]>([]);
+	/** Alle im XML vorhandenen Metriken (score type) */
+	metrics = $state<string[]>([]);
 	error = $state<string | null>(null);
 
 	// --- Filter & Anzeige ---
 	lemma = $state('collocations');
-	minLogDice = $state(0);
+	/** Aktive Metrik, auf der der Graph gerendert wird */
+	activeMetric = $state('logDice');
+	minScore = $state(0);
 	topN = $state(50);
 	showLabels = $state(true);
 	selectedWord = $state<string | null>(null);
@@ -25,39 +31,55 @@ class GraphStore {
 	// --- Cytoscape-Instanz (nicht reaktiv, wird von GraphCanvas gesetzt) ---
 	cy: cytoscape.Core | null = null;
 
-	/** Min/Max von logDice über alle Zeilen – begrenzt den Schwellenwert-Slider. */
-	logDiceBounds = $derived.by(() => {
-		if (!this.rows.length) return { min: 0, max: 10 };
+	/** Min/Max der aktiven Metrik über alle Items – begrenzt den Schwellenwert-Slider. */
+	metricBounds = $derived.by(() => {
+		if (!this.items.length) return { min: 0, max: 10 };
 		let min = Infinity;
 		let max = -Infinity;
-		for (const r of this.rows) {
-			if (Number.isFinite(r.logDice)) {
-				min = Math.min(min, r.logDice);
-				max = Math.max(max, r.logDice);
+		for (const item of this.items) {
+			const v = item.scores[this.activeMetric];
+			if (Number.isFinite(v)) {
+				min = Math.min(min, v);
+				max = Math.max(max, v);
 			}
 		}
-		return { min: Math.floor(min), max: Math.ceil(max) };
+		if (!Number.isFinite(min)) return { min: 0, max: 10 };
+		return { min: Math.floor(min * 10) / 10, max: Math.ceil(max * 10) / 10 };
 	});
 
-	/** Das aktuell sichtbare Graphmodell (reagiert auf rows + Filter). */
+	/** Slider-Schrittweite passend zur Skala der aktiven Metrik. */
+	sliderStep = $derived(Math.max(0.01, (this.metricBounds.max - this.metricBounds.min) / 100));
+
+	/** Das aktuell sichtbare Graphmodell (reagiert auf items + Filter + Metrik). */
 	graph = $derived(
-		buildGraph(this.rows, { lemma: this.lemma, minLogDice: this.minLogDice, topN: this.topN })
+		buildGraph(this.items, {
+			lemma: this.lemma,
+			metric: this.activeMetric,
+			minScore: this.minScore,
+			topN: this.topN
+		})
 	);
+
+	/** Wechselt die aktive Metrik und setzt den Schwellenwert auf den sinnvollen Default zurück. */
+	setMetric(metric: string): void {
+		this.activeMetric = metric;
+		const values = this.items.map((item) => item.scores[metric]).filter((v) => Number.isFinite(v));
+		this.minScore = values.some((v) => v >= 0) ? 0 : Math.min(...values);
+	}
 
 	loadText(text: string, name: string): void {
 		try {
-			const parsed = parseSketchEngineCsv(text);
-			if (parsed.rows.length === 0) {
-				throw new Error('No data rows found – is this a collocations export from Sketch Engine?');
-			}
-			this.rows = parsed.rows;
+			const parsed = parseSketchEngineXml(text);
+			this.items = parsed.items;
 			this.meta = parsed.meta;
+			this.query = parsed.query;
+			this.querySize = parsed.querySize;
+			this.metrics = parsed.metrics;
+			this.lemma = extractLemma(parsed.query);
 			this.fileName = name;
-			this.lemma = extractLemma(parsed.meta['query']);
-			this.minLogDice = parsed.rows.some((r) => r.logDice >= 0)
-				? 0
-				: Math.floor(Math.min(...parsed.rows.map((r) => r.logDice)));
-			this.topN = Math.min(50, parsed.rows.length);
+			this.activeMetric = parsed.metrics.includes('logDice') ? 'logDice' : parsed.metrics[0];
+			this.setMetric(this.activeMetric);
+			this.topN = Math.min(50, parsed.items.length);
 			this.selectedWord = null;
 			this.error = null;
 		} catch (e) {
@@ -71,16 +93,19 @@ class GraphStore {
 
 	async loadSample(): Promise<void> {
 		try {
-			const res = await fetch(asset('samples/collocations.csv'));
-			this.loadText(await res.text(), 'collocations.csv (sample)');
+			const res = await fetch(asset('samples/collocations.xml'));
+			this.loadText(await res.text(), 'collocations.xml (sample)');
 		} catch (e) {
 			this.error = e instanceof Error ? e.message : String(e);
 		}
 	}
 
 	clear(): void {
-		this.rows = [];
+		this.items = [];
 		this.meta = {};
+		this.query = '';
+		this.querySize = null;
+		this.metrics = [];
 		this.fileName = null;
 		this.error = null;
 		this.selectedWord = null;

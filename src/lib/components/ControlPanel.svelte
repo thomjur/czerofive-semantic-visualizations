@@ -2,7 +2,8 @@
 	import { graphStore } from '#lib/graph/graphStore.svelte.ts';
 	import FileDropzone from './FileDropzone.svelte';
 
-	const bounds = $derived(graphStore.logDiceBounds);
+	const bounds = $derived(graphStore.metricBounds);
+	const step = $derived(graphStore.sliderStep);
 </script>
 
 <div class="flex flex-col gap-6">
@@ -15,9 +16,21 @@
 					<dd class="break-all">{value}</dd>
 				</div>
 			{/each}
+			{#if graphStore.query}
+				<div class="flex gap-2">
+					<dt class="shrink-0 text-slate-500">query:</dt>
+					<dd class="break-all">{graphStore.query}</dd>
+				</div>
+			{/if}
+			{#if graphStore.querySize}
+				<div class="flex gap-2">
+					<dt class="shrink-0 text-slate-500">concordance size:</dt>
+					<dd>{graphStore.querySize}</dd>
+				</div>
+			{/if}
 		</dl>
 		<p class="mt-2 text-sm text-slate-400">
-			{graphStore.graph.count} of {graphStore.rows.length} collocations visible
+			{graphStore.graph.count} of {graphStore.items.length} collocations visible
 		</p>
 	</section>
 
@@ -25,16 +38,28 @@
 		<h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">Filter</h2>
 		<div class="space-y-4">
 			<label class="block text-sm">
+				<span class="mb-1 block">Metric</span>
+				<select
+					class="w-full rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm text-slate-100"
+					value={graphStore.activeMetric}
+					onchange={(e) => graphStore.setMetric(e.currentTarget.value)}
+				>
+					{#each graphStore.metrics as metric (metric)}
+						<option value={metric}>{metric}</option>
+					{/each}
+				</select>
+			</label>
+			<label class="block text-sm">
 				<span class="mb-1 flex justify-between">
-					<span>logDice ≥ {graphStore.minLogDice.toFixed(1)}</span>
+					<span>{graphStore.activeMetric} ≥ {graphStore.minScore.toFixed(2)}</span>
 				</span>
 				<input
 					type="range"
 					class="w-full accent-amber-400"
 					min={bounds.min}
 					max={bounds.max}
-					step="0.1"
-					bind:value={graphStore.minLogDice}
+					{step}
+					bind:value={graphStore.minScore}
 				/>
 			</label>
 			<label class="block text-sm">
@@ -45,7 +70,7 @@
 					type="range"
 					class="w-full accent-amber-400"
 					min="1"
-					max={graphStore.rows.length}
+					max={graphStore.items.length}
 					step="1"
 					bind:value={graphStore.topN}
 				/>

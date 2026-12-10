@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { graphStore } from '#lib/graph/graphStore.svelte.ts';
 
-	const selectedRow = $derived(graphStore.rows.find((r) => r.word === graphStore.selectedWord));
+	const selectedItem = $derived(graphStore.items.find((i) => i.word === graphStore.selectedWord));
 	const isHub = $derived(
 		graphStore.selectedWord !== null && graphStore.selectedWord === graphStore.lemma
 	);
 
-	function fmt(value: number, digits = 5): string {
-		return Number.isFinite(value)
+	function fmt(value: number | undefined, digits = 5): string {
+		return value !== undefined && Number.isFinite(value)
 			? value.toLocaleString('en-US', { maximumFractionDigits: digits })
 			: '–';
 	}
@@ -24,39 +24,38 @@
 		<dl class="space-y-1 text-sm">
 			<div class="flex gap-2">
 				<dt class="shrink-0 text-slate-500">Query:</dt>
-				<dd class="break-all">{graphStore.meta['query'] ?? '–'}</dd>
+				<dd class="break-all">{graphStore.query || '–'}</dd>
 			</div>
 			<div class="flex gap-2">
 				<dt class="shrink-0 text-slate-500">Concordance size:</dt>
-				<dd>{graphStore.meta['concordance size'] ?? '–'}</dd>
+				<dd>{graphStore.querySize ?? '–'}</dd>
 			</div>
 		</dl>
-	{:else if selectedRow}
+	{:else if selectedItem}
 		<div class="rounded-lg border border-slate-700 bg-slate-900 p-3">
-			<p class="text-lg font-bold text-slate-100">{selectedRow.word}</p>
+			<p class="text-lg font-bold text-slate-100">{selectedItem.word}</p>
 			<p class="mt-1 text-xs text-slate-400">Collocate</p>
 		</div>
 		<dl class="space-y-1 text-sm">
 			<div class="flex justify-between gap-2">
-				<dt class="text-slate-500">logDice</dt>
-				<dd class="font-mono">{fmt(selectedRow.logDice)}</dd>
-			</div>
-			<div class="flex justify-between gap-2">
 				<dt class="text-slate-500">Frequency</dt>
-				<dd class="font-mono">{fmt(selectedRow.freq, 0)}</dd>
+				<dd class="font-mono">{fmt(selectedItem.freq, 0)}</dd>
 			</div>
 			<div class="flex justify-between gap-2">
 				<dt class="text-slate-500">Corpus frequency</dt>
-				<dd class="font-mono">{fmt(selectedRow.corpusFreq, 0)}</dd>
+				<dd class="font-mono">{fmt(selectedItem.corpusFreq, 0)}</dd>
 			</div>
-			<div class="flex justify-between gap-2">
-				<dt class="text-slate-500">rel. frequency</dt>
-				<dd class="font-mono">{fmt(selectedRow.relFreq)}</dd>
-			</div>
-			<div class="flex justify-between gap-2">
-				<dt class="text-slate-500">Column 5</dt>
-				<dd class="font-mono">{fmt(selectedRow.aux)}</dd>
-			</div>
+			{#each graphStore.metrics as metric (metric)}
+				{@const active = metric === graphStore.activeMetric}
+				<div class="flex justify-between gap-2">
+					<dt class={active ? 'font-semibold text-amber-300' : 'text-slate-500'}>
+						{metric}{active ? ' ●' : ''}
+					</dt>
+					<dd class="font-mono {active ? 'text-amber-300' : ''}">
+						{fmt(selectedItem.scores[metric])}
+					</dd>
+				</div>
+			{/each}
 		</dl>
 	{:else}
 		<p class="text-sm text-slate-500">

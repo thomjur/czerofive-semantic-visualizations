@@ -30,7 +30,7 @@
 		</div>
 	{/if}
 
-	{#if graphStore.rows.length === 0}
+	{#if graphStore.items.length === 0}
 		<main class="flex flex-1 items-center justify-center overflow-y-auto p-6">
 			<FileDropzone variant="full" />
 		</main>
@@ -45,7 +45,8 @@
 					<div
 						class="pointer-events-none absolute inset-x-0 top-4 mx-auto w-fit rounded-md bg-slate-900/90 px-4 py-2 text-sm text-slate-300"
 					>
-						No collocations match these filters – lower the logDice threshold or raise Top-N.
+						No collocations match these filters – lower the {graphStore.activeMetric} threshold or raise
+						Top-N.
 					</div>
 				{/if}
 			</main>

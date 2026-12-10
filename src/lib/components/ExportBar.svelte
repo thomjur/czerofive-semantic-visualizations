@@ -3,7 +3,7 @@
 	import { exportJson, exportPng, exportSvg } from '#lib/export/exporters.ts';
 	import type cytoscape from 'cytoscape';
 
-	const baseName = $derived((graphStore.fileName ?? 'collocations').replace(/\.csv$/i, ''));
+	const baseName = $derived((graphStore.fileName ?? 'collocations').replace(/\.(csv|xml)$/i, ''));
 	const disabled = $derived(!graphStore.cy || graphStore.graph.count === 0);
 
 	function run(fn: (cy: cytoscape.Core, base: string) => void): void {

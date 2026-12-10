@@ -31,7 +31,7 @@
 				fcose
 			</a>. The size and color of the nodes indicate the collocation frequency of the term (brighter
 			and bigger means higher collocation frequency). The size of the edge represents the value of
-			the selectedmetric (higher value means thicker edge). Clicking on a node shows the exact
+			the selected metric (higher value means thicker edge). Clicking on a node shows the exact
 			numbers in the right sidebar.
 		</p>
 		<h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">Metadata</h2>

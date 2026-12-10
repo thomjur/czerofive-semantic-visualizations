@@ -1,3 +1,4 @@
+import { asset } from '$app/paths';
 import { parseSketchEngineCsv, extractLemma } from '#lib/csv/parseSketchEngineCsv.ts';
 import type { CollocationRow } from '#lib/csv/types.ts';
 import { buildGraph } from './buildGraph';
@@ -70,7 +71,7 @@ class GraphStore {
 
 	async loadSample(): Promise<void> {
 		try {
-			const res = await fetch('/samples/collocations.csv');
+			const res = await fetch(asset('samples/collocations.csv'));
 			this.loadText(await res.text(), 'collocations.csv (sample)');
 		} catch (e) {
 			this.error = e instanceof Error ? e.message : String(e);

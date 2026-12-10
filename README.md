@@ -20,6 +20,20 @@ auto-loaded via `?sample`). The left panel filters by logDice threshold and Top-
 the right panel shows details of the selected node. Export as PNG, SVG or JSON in
 the top right.
 
+## Deployment (GitHub Pages)
+
+The app is a fully static SPA (`adapter-static`, `ssr = false`), so `npm run build`
+produces a deployable site in `build/`. The base path is configured in
+`vite.config.ts` (`paths.base: '/czerofive-semantic-visualizations'`) for Project
+Pages. `.github/workflows/deploy.yml` builds on every push to `main` and deploys
+via GitHub Actions. After pushing, enable **Settings → Pages → Source: GitHub
+Actions** in the repo. The site is then live at
+`https://thomjur.github.io/czerofive-semantic-visualizations/`.
+
+Note: Pages sites of private repos are still publicly reachable at their URL —
+the repo being private only protects the code. Since the app is 100 % client-side,
+no uploaded CSV data ever leaves the user's browser.
+
 ## Structure
 
 ```

@@ -62,7 +62,7 @@
 				e.stopPropagation();
 				void graphStore.loadSample();
 			}}
-			class="mt-2 rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-300"
+			class="mt-2 rounded-md bg-main-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-main-200"
 		>
 			Load sample data (ohrmazd)
 		</button>

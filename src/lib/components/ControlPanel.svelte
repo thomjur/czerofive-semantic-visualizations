@@ -8,14 +8,27 @@
 
 <div class="flex flex-col gap-6">
 	<section>
-		<h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">File</h2>
+		<h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">Info</h2>
+		<p class="mb-4 text-sm break-all">
+			The graph is rendered using <a
+				href="https://js.cytoscape.org/"
+				target="_blank"
+				class="underline"
+			>
+				Cytoscape.js
+			</a>
+			and cytoscape's
+			<a
+				href="https://github.com/iVis-at-Bilkent/cytoscape.js-fcose"
+				target="_blank"
+				class="underline"
+			>
+				fcose
+			</a>. The size of the nodes indicates the collocation frequency of the term. The size of the
+			edge represents the metric (higher value means thicker edge).
+		</p>
+		<h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">Metadata</h2>
 		<dl class="space-y-1 text-sm">
-			{#each Object.entries(graphStore.meta) as [key, value] (key)}
-				<div class="flex gap-2">
-					<dt class="shrink-0 text-slate-500">{key}:</dt>
-					<dd class="break-all">{value}</dd>
-				</div>
-			{/each}
 			{#if graphStore.query}
 				<div class="flex gap-2">
 					<dt class="shrink-0 text-slate-500">query:</dt>
@@ -55,7 +68,7 @@
 				</span>
 				<input
 					type="range"
-					class="w-full accent-amber-400"
+					class="w-full accent-main-400"
 					min={bounds.min}
 					max={bounds.max}
 					{step}
@@ -68,7 +81,7 @@
 				</span>
 				<input
 					type="range"
-					class="w-full accent-amber-400"
+					class="w-full accent-main-400"
 					min="1"
 					max={graphStore.items.length}
 					step="1"
@@ -76,7 +89,11 @@
 				/>
 			</label>
 			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" class="accent-amber-400" bind:checked={graphStore.showLabels} />
+				<input
+					type="checkbox"
+					class="bg-main-400 accent-main-400"
+					bind:checked={graphStore.showLabels}
+				/>
 				Show word labels
 			</label>
 		</div>

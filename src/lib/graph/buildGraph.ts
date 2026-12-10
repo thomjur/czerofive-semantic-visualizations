@@ -1,5 +1,15 @@
 import type { ElementDefinition } from 'cytoscape';
 import type { CollocationItem } from '#lib/xml/types.ts';
+import type { Rgb } from './theme';
+
+export interface GraphPalette {
+	/** Farbe für niedrige Metrik-Werte (Knoten + Kanten) */
+	low: Rgb;
+	/** Farbe für hohe Metrik-Werte (Knoten + Kanten) */
+	high: Rgb;
+	/** Farbe des Hub-Knotens (als CSS-Farbstring) */
+	hubColor: string;
+}
 
 export interface GraphFilter {
 	/** Lemma des Hub-Knotens (aus der Query gezogen) */
@@ -10,6 +20,8 @@ export interface GraphFilter {
 	minScore: number;
 	/** Nur die Top-N Kollokate (nach aktiver Metrik sortiert) */
 	topN: number;
+	/** Farbpalette aus dem Theme (layout.css) */
+	palette: GraphPalette;
 }
 
 export interface BuiltGraph {
@@ -47,7 +59,7 @@ export function buildGraph(items: CollocationItem[], filter: GraphFilter): Built
 				word: filter.lemma,
 				label: filter.lemma,
 				size: 72,
-				color: '#fbbf24'
+				color: filter.palette.hubColor
 			},
 			classes: 'hub'
 		}
@@ -67,7 +79,7 @@ export function buildGraph(items: CollocationItem[], filter: GraphFilter): Built
 				word: item.word,
 				label: item.word,
 				size: nodeSize(item.freq, maxFreq),
-				color: scoreColor(score, min, max)
+				color: scoreColor(score, min, max, filter.palette)
 			}
 		});
 		edges.push({
@@ -77,7 +89,7 @@ export function buildGraph(items: CollocationItem[], filter: GraphFilter): Built
 				target: id,
 				weight: score,
 				width: edgeWidth(score, min, max),
-				color: scoreColor(score, min, max),
+				color: scoreColor(score, min, max, filter.palette),
 				item
 			}
 		});
@@ -98,10 +110,10 @@ function edgeWidth(score: number, min: number, max: number): number {
 	return Math.round((1.5 + 5.5 * t) * 10) / 10;
 }
 
-/** Farbe nach Metrik-Wert: schwach = slate, stark = emerald. */
-function scoreColor(value: number, min: number, max: number): string {
+/** Farbe nach Metrik-Wert: Verlauf von palette.low (schwach) bis palette.high (stark). */
+function scoreColor(value: number, min: number, max: number, palette: GraphPalette): string {
 	const t = max > min ? (value - min) / (max - min) : 1;
-	return lerpColor([148, 163, 184], [52, 211, 153], t);
+	return lerpColor(palette.low, palette.high, t);
 }
 
 function lerpColor(

@@ -28,7 +28,7 @@
 		{
 			selector: 'node.hub',
 			style: {
-				'background-color': '#fbbf24',
+				'background-color': 'data(color)',
 				color: '#1e293b',
 				'font-size': 14,
 				'font-weight': 700,
@@ -63,7 +63,7 @@
 			container,
 			elements: [],
 			style: stylesheet,
-			wheelSensitivity: 0.2,
+			wheelSensitivity: 1.2,
 			minZoom: 0.1,
 			maxZoom: 4
 		});

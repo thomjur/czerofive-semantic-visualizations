@@ -2,6 +2,16 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
+@theme {
+	/* eine --color-* Variable erzeugt alle Farb-Utilities: bg-main-400, text-main-400, border-main-400, ... */
+	--color-main-400: var(--color-purple-400);
+	--color-main-200: var(--color-purple-200);
+	/* Graph-Farbverlauf (der Graph liest sie via getComputedStyle aus, da Canvas keine var() versteht):
+	   von dunkel (blendet sich in den Hintergrund ein) bis zur Hauptfarbe main-400 */
+	--color-graph-low: color-mix(in oklab, var(--color-main-400), var(--color-slate-950) 60%);
+	--color-graph-high: var(--color-main-400);
+}
+
 html,
 body {
 	height: 100%;

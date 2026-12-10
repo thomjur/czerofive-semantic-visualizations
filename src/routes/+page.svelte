@@ -19,7 +19,7 @@
 <div class="flex h-dvh flex-col bg-slate-950 text-slate-100">
 	<header class="flex items-center justify-between gap-4 border-b border-slate-800 px-4 py-2">
 		<div class="min-w-0">
-			<h1 class="text-lg font-semibold">C05 Collocation Visualizer</h1>
+			<h1 class="text-lg font-semibold text-main-400">C05 Collocation Visualizer</h1>
 			<p class="truncate text-xs text-slate-400">{graphStore.fileName ?? 'no file loaded'}</p>
 		</div>
 		<ExportBar />

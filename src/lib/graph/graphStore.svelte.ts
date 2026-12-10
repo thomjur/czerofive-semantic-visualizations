@@ -1,7 +1,8 @@
 import { asset } from '$app/paths';
 import { extractLemma, parseSketchEngineXml } from '#lib/xml/parseSketchEngineXml.ts';
 import type { CollocationItem } from '#lib/xml/types.ts';
-import { buildGraph } from './buildGraph';
+import { buildGraph, type GraphPalette } from './buildGraph';
+import { readThemeColor, rgbToHex, type Rgb } from './theme';
 import type cytoscape from 'cytoscape';
 
 /**
@@ -50,13 +51,36 @@ class GraphStore {
 	/** Slider-Schrittweite passend zur Skala der aktiven Metrik. */
 	sliderStep = $derived(Math.max(0.01, (this.metricBounds.max - this.metricBounds.min) / 100));
 
+	private paletteCache: GraphPalette | null = null;
+
+	/**
+	 * Farbpalette aus dem Theme (layout.css) – Canvas versteht keine CSS-Variablen, daher als RGB/Hex.
+	 * Lazy, damit das CSS bereits geladen ist, wenn zum ersten Mal gelesen wird.
+	 */
+	get palette(): GraphPalette {
+		const low = readThemeColor('--color-graph-low');
+		const high = readThemeColor('--color-graph-high');
+		const main = readThemeColor('--color-main-400');
+		if (low && high && main) {
+			this.paletteCache ??= { low, high, hubColor: rgbToHex(main) };
+			return this.paletteCache;
+		}
+		// Fallback (z. B. vor dem Laden des CSS): alte hartkodierte Farben
+		return {
+			low: low ?? ([148, 163, 184] as Rgb),
+			high: high ?? ([52, 211, 153] as Rgb),
+			hubColor: main ? rgbToHex(main) : '#fbbf24'
+		};
+	}
+
 	/** Das aktuell sichtbare Graphmodell (reagiert auf items + Filter + Metrik). */
 	graph = $derived(
 		buildGraph(this.items, {
 			lemma: this.lemma,
 			metric: this.activeMetric,
 			minScore: this.minScore,
-			topN: this.topN
+			topN: this.topN,
+			palette: this.palette
 		})
 	);
 

@@ -4,7 +4,12 @@
 
 <div class="min-h-dvh bg-slate-950 text-slate-100">
 	<main class="mx-auto max-w-2xl px-6 py-12">
-		<a href={resolve('/')} class="text-sm text-amber-400 hover:underline">← Back to the app</a>
+		<a
+			href={resolve('/')}
+			class="inline-flex items-center gap-2 text-sm text-main-400 hover:underline"
+		>
+			<span class="-translate-y-0.5 leading-none">←</span>Back to the app
+		</a>
 
 		<article class="prose mt-8 max-w-none prose-invert">
 			<h1>Imprint</h1>
